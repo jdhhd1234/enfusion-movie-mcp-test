@@ -1,0 +1,6 @@
+anyio>=4.5,<5
+jsonschema>=4.20,<5
+mcp==1.30.0
+numpy>=2,<3
+Pillow>=12,<13
+opencv-python>=5,<6

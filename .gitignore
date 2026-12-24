@@ -1,0 +1,13 @@
+node_modules/
+.venv/
+__pycache__/
+dist/
+*.js.map
+.env
+enfusion-mcp.config.json
+.scraper-cache/
+*.tsbuildinfo
+*.pdf
+.claude/
+nul
+.worktrees/

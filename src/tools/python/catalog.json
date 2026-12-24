@@ -1,0 +1,1201 @@
+[
+  {
+    "name": "api_search",
+    "description": "Search the Enfusion / Arma Reforger script API by class name, method name, or keyword. Results automatically include inherited methods from parent classes, detect enum-like constant classes (use type: 'enum'), and show related sibling classes from the same API group. Use format: 'tree' with class searches to visualize the full inheritance hierarchy as an ASCII tree. For component-specific searches (finding what to attach to entities), use the component_search tool for more targeted filtering by category and event handlers.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "description": "Class name, method name, or keyword to search for"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "class",
+            "method",
+            "enum",
+            "property",
+            "any"
+          ],
+          "default": "any",
+          "description": "Narrow search to classes, methods, enums, or properties"
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "enfusion",
+            "arma",
+            "all"
+          ],
+          "default": "all",
+          "description": "Search enfusion engine API, arma reforger API, or both"
+        },
+        "limit": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 50,
+          "default": 10,
+          "description": "Maximum results to return"
+        },
+        "format": {
+          "type": "string",
+          "enum": [
+            "detailed",
+            "tree"
+          ],
+          "default": "detailed",
+          "description": "Output format: 'detailed' (default markdown) or 'tree' (ASCII inheritance tree, class searches only)"
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "component_search",
+    "description": "Search for Enfusion ScriptComponent descendants — the building blocks you attach to entities in prefabs. Filter by category (character, vehicle, weapon, damage, inventory, ai, ui, editor, camera, sound, general) and/or by event handler name (e.g., 'OnPlayerConnected', 'EOnFrame', 'OnDamage'). Use this when you need to find what component to attach to an entity to achieve specific functionality.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "description": "Component name or keyword to search for"
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "character",
+            "vehicle",
+            "weapon",
+            "damage",
+            "inventory",
+            "ai",
+            "ui",
+            "editor",
+            "camera",
+            "sound",
+            "general",
+            "any"
+          ],
+          "default": "any",
+          "description": "Filter by target entity type or functional area"
+        },
+        "event": {
+          "type": "string",
+          "description": "Filter by event handler name (e.g., 'EOnFrame', 'OnPlayerConnected', 'OnDamage')"
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "enfusion",
+            "arma",
+            "all"
+          ],
+          "default": "all",
+          "description": "Search enfusion engine API, arma reforger API, or both"
+        },
+        "limit": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 50,
+          "default": 20,
+          "description": "Maximum results to return"
+        }
+      },
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "project",
+    "description": "Browse, read, or write files in an Arma Reforger Workbench project directory. Use action='browse' to list files, action='read' to read a file, action='write' to write a file.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "browse",
+            "read",
+            "write"
+          ],
+          "description": "Operation to perform: browse (list files), read (read a file), write (write a file)"
+        },
+        "path": {
+          "type": "string",
+          "description": "(browse) Subdirectory to list within the project (e.g., 'Scripts/Game', 'Prefabs'). Omit for project root. (read) Relative path within the project (e.g., 'Scripts/Game/MyScript.c', 'MyMod.gproj'). (write) Relative path within the project (e.g., 'Scripts/Game/MyScript.c')."
+        },
+        "pattern": {
+          "type": "string",
+          "description": "(browse) File extension filter (e.g., '*.c', '*.et')"
+        },
+        "content": {
+          "type": "string",
+          "description": "(write) File content to write"
+        },
+        "createDirectories": {
+          "type": "boolean",
+          "description": "(write) Create parent directories if they don't exist. Default: true."
+        },
+        "projectPath": {
+          "type": "string",
+          "description": "Absolute path to the project directory. Uses configured default if omitted."
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "mod",
+    "description": "Manage Arma Reforger addons: build with the Workbench CLI, scaffold a new addon, or validate an existing addon without building.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "build",
+            "create",
+            "validate"
+          ],
+          "description": "Action to perform: 'build' compiles the addon, 'create' scaffolds a new addon, 'validate' checks an existing addon."
+        },
+        "addonName": {
+          "type": "string",
+          "minLength": 1,
+          "description": "(build) Name of the addon to build (must match the .gproj ID)"
+        },
+        "platform": {
+          "type": "string",
+          "enum": [
+            "PC",
+            "PC_WB",
+            "HEADLESS"
+          ],
+          "default": "PC",
+          "description": "(build) Target platform for the build"
+        },
+        "outputPath": {
+          "type": "string",
+          "description": "(build) Build output directory. Auto-generated if omitted."
+        },
+        "gprojPath": {
+          "type": "string",
+          "description": "(build) Path to .gproj file. Auto-detected if omitted."
+        },
+        "filterPath": {
+          "type": "string",
+          "description": "(build) Limit build to a single folder or file for faster iteration"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "(create) Addon name (e.g., 'MyCustomMod'). Used as the project folder name."
+        },
+        "description": {
+          "type": "string",
+          "description": "(create) Brief description of what the mod does"
+        },
+        "prefix": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4,
+          "description": "(create) Class name prefix (e.g., 'MCM'). Auto-derived from name if omitted."
+        },
+        "pattern": {
+          "type": "string",
+          "description": "(create) Mod pattern to apply (e.g., 'custom-faction', 'game-mode'). Use without this to get a bare scaffold."
+        },
+        "projectPath": {
+          "type": "string",
+          "description": "(create/validate) Parent directory where the addon folder will be created (create), or addon root directory (validate). Uses configured default if omitted."
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "structure",
+              "gproj",
+              "scripts",
+              "prefabs",
+              "configs",
+              "references",
+              "naming"
+            ]
+          },
+          "description": "(validate) Specific checks to run. Runs all checks if omitted."
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "prefab",
+    "description": "Create or inspect Arma Reforger prefab (.et) files.\n\naction=create: Create a new Entity Template (.et) prefab file for an Arma Reforger mod. Generates a properly structured prefab with components in valid Enfusion text serialization format. When parentPrefab is provided, automatically resolves the full ancestor chain and pre-populates inherited components (set includeAncestry=false to skip). IMPORTANT: For 'interactive' and other visible prefabs, the MeshObject component MUST have its 'Object' property set to a base game .xob model path (e.g., '{5F4C4181F065B447}Assets/Props/Military/Barrels/BarrelGreen_01.xob') or the entity will be invisible in-game. Use api_search to find model paths. Both actions flag known hard component-dependency violations (e.g. a DamageManager component with no RplComponent or no HitZone, a WeaponComponent with no RigidBody) as warnings — see arma-knowledge component-anatomy-and-dependencies.md for the full rule set and for implicit (non-checkable) coupling like signal names, collider names, and bone PivotIDs that require manual review.\n\naction=inspect: Inspect an Arma Reforger prefab (.et file) and its full inheritance chain. Reads each ancestor prefab, parses all components, and returns a fully merged view showing which ancestor each component comes from. Child values override parent values (matched by component GUID). Use this to understand the complete component set of a prefab, including all inherited values not visible in the prefab file itself.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "create",
+            "inspect"
+          ],
+          "description": "Action to perform: 'create' to generate a new prefab file, 'inspect' to view the full inheritance chain of an existing prefab."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "(create) Prefab name (e.g., 'MySpawnPoint', 'CustomVehicle')"
+        },
+        "prefabType": {
+          "type": "string",
+          "enum": [
+            "firearm",
+            "attachment",
+            "ground_vehicle",
+            "air_vehicle",
+            "character",
+            "prop",
+            "building",
+            "item",
+            "group",
+            "spawnpoint",
+            "gamemode",
+            "generic"
+          ],
+          "description": "(create) Prefab template type. Determines the root entity type, default components, and file location."
+        },
+        "variant": {
+          "type": "string",
+          "description": "(create) Optional recipe variant (e.g., 'handgun' for firearm, 'rifle', 'launcher', 'machinegun'). Variants specialize the recipe with different base parents and placeholder components."
+        },
+        "parentPrefab": {
+          "type": "string",
+          "description": "(create) Parent prefab to inherit from (e.g., '{GUID}Prefabs/Weapons/AK47.et'). Omit to create a standalone prefab."
+        },
+        "components": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "description": "Component class name (e.g., 'RigidBody', 'MeshObject')"
+              },
+              "properties": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Component property key-value pairs"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          "description": "(create) Additional components to add beyond the defaults for this prefab type"
+        },
+        "description": {
+          "type": "string",
+          "description": "(create) Description for the prefab. Used as the display name in Game Master."
+        },
+        "includeAncestry": {
+          "type": "boolean",
+          "default": true,
+          "description": "(create) When parentPrefab is provided, resolve the full ancestor chain and pre-populate inherited components. Defaults to true. Set false to skip ancestry resolution (uses hardcoded template defaults instead)."
+        },
+        "path": {
+          "type": "string",
+          "description": "(inspect) Relative prefab path, e.g. 'Prefabs/Weapons/Handguns/M9/Handgun_M9.et'. A leading {GUID} prefix is accepted and stripped automatically."
+        },
+        "include_raw": {
+          "type": "boolean",
+          "default": false,
+          "description": "(inspect) Include the full raw .et text for each ancestor at the bottom of the report."
+        },
+        "projectPath": {
+          "type": "string",
+          "description": "Addon root path / mod project root. Uses configured default if omitted."
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "wb_launch",
+    "description": "Launch Arma Reforger Workbench (Arma Reforger Tools). Automatically copies handler scripts into the target mod's Scripts/WorkbenchGame/ directory (so NET API handlers compile as part of the mod), starts the Workbench executable, and waits for the NET API to become available. All other wb_* tools call this automatically if Workbench is not running, so you rarely need to call this directly. IMPORTANT: When done working with Workbench, call wb_cleanup to remove the handler scripts from the mod before the user publishes.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "gprojPath": {
+          "type": "string",
+          "description": "Path to a .gproj file to open directly. Skips the Workbench launcher screen and goes straight into the World Editor. Handler scripts are copied into the mod so all wb_* tools work. If omitted, Workbench opens to its launcher."
+        }
+      },
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "wb_connect",
+    "description": "Test connection to Arma Reforger Workbench. Returns connection status and current editor mode. Use this to verify Workbench is running with the NET API enabled.",
+    "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {}
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "wb_reload",
+    "description": "Reload scripts or plugins in the Workbench. Use after editing .c script files or Workbench plugins to pick up changes without restarting.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "type": "string",
+          "enum": [
+            "scripts",
+            "plugins",
+            "both"
+          ],
+          "default": "scripts",
+          "description": "What to reload: scripts, plugins, or both"
+        }
+      },
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "wb_play",
+    "description": "Switch Workbench to game (play) mode. Compiles scripts and launches the world for testing. Equivalent to pressing Play in the World Editor. Requires edit mode.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "debugMode": {
+          "type": "boolean",
+          "description": "Enable debug mode (script breakpoints, extra logging)"
+        },
+        "fullScreen": {
+          "type": "boolean",
+          "description": "Launch in full-screen mode instead of windowed"
+        }
+      },
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "wb_stop",
+    "description": "Stop game mode and return to the World Editor. Equivalent to pressing Stop in the World Editor. Requires play mode.",
+    "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {}
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "wb_save",
+    "description": "Save the current world in the World Editor. Optionally save to a new path (Save As). Only works in edit mode.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "File path for Save As. Omit to save to the current file."
+        }
+      },
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "wb_open_resource",
+    "description": "Open a resource file in the appropriate Workbench editor (e.g., a .et prefab in the Prefab Editor, a .c script in the Script Editor).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "Resource path to open (e.g., 'Prefabs/Weapons/AK47.et', 'Scripts/Game/MyScript.c')"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "wb_entity_create",
+    "description": "Create a new entity in the World Editor from a prefab. Optionally set position, rotation, name, and target layer. Only works in edit mode (not play mode).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "prefab": {
+          "type": "string",
+          "description": "Prefab resource path (e.g., '{GUID}Prefabs/Characters/SoldierUS.et')"
+        },
+        "position": {
+          "type": "string",
+          "description": "World position as 'x y z' (e.g., '100 0 200'). Defaults to origin."
+        },
+        "rotation": {
+          "type": "string",
+          "description": "Rotation as 'pitch yaw roll' in degrees (e.g., '0 90 0')"
+        },
+        "name": {
+          "type": "string",
+          "description": "Entity display name. Auto-generated if omitted."
+        },
+        "layerPath": {
+          "type": "string",
+          "description": "Target layer path (e.g., 'default/MyLayer'). Uses active layer if omitted."
+        }
+      },
+      "required": [
+        "prefab"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "wb_entity_delete",
+    "description": "Delete an entity from the World Editor by name. Only works in edit mode.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Name of the entity to delete"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "wb_entity_list",
+    "description": "List entities in the current world. Supports pagination and optional name filtering.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "offset": {
+          "type": "number",
+          "default": 0,
+          "description": "Starting offset for pagination (default 0)"
+        },
+        "limit": {
+          "type": "number",
+          "default": 50,
+          "description": "Maximum number of entities to return (default 50)"
+        },
+        "nameFilter": {
+          "type": "string",
+          "description": "Filter entities by name substring (case-insensitive)"
+        }
+      },
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "wb_entities_in_bounds",
+    "description": "Read all editor entity origins inside an inclusive world-space box for scene composition and placement planning. Supply min and max as [x, z] for all heights or [x, y, z] with Y as height. Returns numeric XYZ positions, names, classes and available editor indices. Use the positions to reason about layout. Origins alone do not describe object extents or visibility.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "min": {
+          "type": "array",
+          "items": {"type": "number"},
+          "minItems": 2,
+          "maxItems": 3,
+          "description": "Lower bounds in meters, [x, z] or [x, y, z]."
+        },
+        "max": {
+          "type": "array",
+          "items": {"type": "number"},
+          "minItems": 2,
+          "maxItems": 3,
+          "description": "Upper bounds in the same axis order as min."
+        }
+      },
+      "required": ["min", "max"],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "wb_entity_inspect",
+    "description": "Get detailed information about a specific entity, including its components, properties, position, and children. Identify by name or index.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Entity name to inspect"
+        },
+        "index": {
+          "type": "number",
+          "description": "Entity index (from wb_entity_list) to inspect"
+        }
+      },
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "wb_entity_modify",
+    "description": "Modify an entity in the World Editor. Supports moving, rotating, renaming, reparenting, and setting or clearing component properties. Only works in edit mode.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Name of the entity to modify"
+        },
+        "action": {
+          "type": "string",
+          "enum": [
+            "move",
+            "rotate",
+            "rename",
+            "reparent",
+            "setProperty",
+            "clearProperty",
+            "getProperty",
+            "listProperties",
+            "listArrayItems",
+            "addArrayItem",
+            "removeArrayItem",
+            "setObjectClass",
+            "getWorldTransform",
+            "makeVisible"
+          ],
+          "description": "Modification action: move (set position), rotate (set rotation), rename, reparent (change parent entity), setProperty (set a component property), clearProperty (reset to default), getProperty (read a property value), listProperties (list all property names on entity or component), listArrayItems (list items in an array-of-objects property with class names and indices), addArrayItem (append item to array-of-objects property — like the + button), removeArrayItem (remove item from array by index), setObjectClass (change class of an object property — like the dropdown), getWorldTransform (read world position and rotation), makeVisible (scroll World Editor hierarchy to this entity)"
+        },
+        "value": {
+          "type": "string",
+          "description": "Value for the action: coordinates 'x y z' for move/rotate, new name for rename, parent name for reparent, property value for setProperty, item class for addArrayItem, new class for setObjectClass. Not needed for clearProperty/getProperty/listProperties/removeArrayItem."
+        },
+        "propertyPath": {
+          "type": "string",
+          "description": "Component property path for setProperty/clearProperty (e.g., 'MeshObject.Object')"
+        },
+        "propertyKey": {
+          "type": "string",
+          "description": "Property key name for setProperty/clearProperty/getProperty/listProperties/listArrayItems/addArrayItem/removeArrayItem/setObjectClass"
+        },
+        "memberIndex": {
+          "type": "number",
+          "default": -1,
+          "description": "Array element index for addArrayItem (insert position, -1 = append) or removeArrayItem (item to remove, 0-based)"
+        }
+      },
+      "required": [
+        "name",
+        "action"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "wb_component",
+    "description": "Manage components on an entity in the World Editor. Add, remove, or list components attached to an entity. Add/remove only work in edit mode.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "entityName": {
+          "type": "string",
+          "description": "Name of the target entity"
+        },
+        "action": {
+          "type": "string",
+          "enum": [
+            "add",
+            "remove",
+            "list"
+          ],
+          "description": "Action to perform: add a new component, remove an existing one, or list all components"
+        },
+        "componentClass": {
+          "type": "string",
+          "description": "Component class name (required for add/remove, e.g., 'RigidBody', 'MeshObject')"
+        },
+        "componentIndex": {
+          "type": "number",
+          "description": "Component index for removal when multiple components of the same class exist"
+        }
+      },
+      "required": [
+        "entityName",
+        "action"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "wb_terrain",
+    "description": "Query terrain information. Get the terrain height at a world coordinate or get the world bounds (min/max extents).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "getHeight",
+            "getBounds"
+          ],
+          "description": "Action: getHeight (sample terrain Y at x,z) or getBounds (world extents)"
+        },
+        "x": {
+          "type": "number",
+          "description": "World X coordinate (required for getHeight)"
+        },
+        "z": {
+          "type": "number",
+          "description": "World Z coordinate (required for getHeight)"
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "wb_layers",
+    "description": "Manage layers in the World Editor. List layers, create/delete layers, rename, set active layer, query visibility, get layer info, or toggle lock. Create/delete/rename/toggleLock only work in edit mode.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "list",
+            "create",
+            "delete",
+            "rename",
+            "setActive",
+            "setVisibility",
+            "lock",
+            "unlock",
+            "isVisible",
+            "getInfo",
+            "toggleLock"
+          ],
+          "description": "Layer management action to perform"
+        },
+        "subScene": {
+          "type": "number",
+          "default": 0,
+          "description": "SubScene index (default 0, the main scene)"
+        },
+        "layerPath": {
+          "type": "string",
+          "description": "Layer path (e.g., 'default/MyLayer'). Required for most actions except list and create."
+        },
+        "name": {
+          "type": "string",
+          "description": "Layer name for create or new name for rename"
+        },
+        "parentPath": {
+          "type": "string",
+          "description": "Parent layer path for create (e.g., 'default')"
+        },
+        "visible": {
+          "type": "boolean",
+          "description": "Visibility state for setVisibility (true = visible, false = hidden)"
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "wb_resources",
+    "description": "Manage Workbench resources. Register new resources, rebuild resource databases, get resource info, or open a resource in its editor. To SEARCH for resources by name, use asset_search (searches base game data and .pak archives offline) — this tool cannot list or browse.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "register",
+            "rebuild",
+            "getInfo",
+            "open"
+          ],
+          "description": "Action: register (add resource to DB), rebuild (regenerate resource DB), getInfo (resource metadata), open (open in editor)"
+        },
+        "path": {
+          "type": "string",
+          "description": "Exact resource path. Required for all actions."
+        },
+        "buildRuntime": {
+          "type": "boolean",
+          "description": "Build runtime data during register/rebuild (slower but ensures assets are ready)"
+        }
+      },
+      "required": [
+        "action",
+        "path"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "wb_prefabs",
+    "description": "Prefab operations in the Workbench. Create entity templates, save prefab changes, look up prefab GUIDs, or locate prefabs by path. createTemplate/save only work in edit mode.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "createTemplate",
+            "save",
+            "getGuid",
+            "locate",
+            "getAncestor"
+          ],
+          "description": "Action: createTemplate (create .et from entity), save (save prefab changes), getGuid (look up GUID), locate (find prefabs in path), getAncestor (get the ancestor prefab path of a scene entity)"
+        },
+        "entityName": {
+          "type": "string",
+          "description": "Entity name (required for createTemplate and save)"
+        },
+        "templatePath": {
+          "type": "string",
+          "description": "Output path for createTemplate (e.g., 'Prefabs/Custom/MyEntity.et')"
+        },
+        "searchPath": {
+          "type": "string",
+          "description": "Directory path for locate (e.g., 'Prefabs/Weapons')"
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "wb_validate",
+    "description": "Validate a material or texture resource using the Workbench's built-in validators. Returns validation errors and warnings.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "material",
+            "texture"
+          ],
+          "description": "Validator to run: material or texture"
+        },
+        "path": {
+          "type": "string",
+          "description": "Resource path to validate (e.g., 'Materials/MyMat.emat', 'Textures/MyTex.edds')"
+        }
+      },
+      "required": [
+        "action",
+        "path"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "wb_state",
+    "description": "Get a full snapshot of the current Workbench state. Returns mode (edit/play), entity count, selected entity count and names, terrain bounds, sub-scene, and prefab edit status.",
+    "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {}
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "game_browse",
+    "description": "Browse base game data files (scripts, prefabs, configs). Shows both unpacked files and contents of .pak archives transparently. Do NOT try to use filesystem tools on the game install directory.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "default": "",
+          "description": "Subdirectory to list (e.g., 'Prefabs/Weapons', 'Scripts/Game/Character'). Omit for root."
+        },
+        "pattern": {
+          "type": "string",
+          "description": "File extension filter (e.g., '*.et', '*.xob', '*.c')"
+        }
+      },
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "game_read",
+    "description": "Read a file from the base game data. Reads from both unpacked files and .pak archives transparently. Use this to read vanilla .c script files to understand what to override, or inspect prefab .et files and config .conf files.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "Relative path within the game data (e.g., 'Scripts/Game/Character/SCR_CharacterControllerComponent.c')"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "asset_search",
+    "description": "Search for base game assets (prefabs, models, textures, scripts, configs) by name. Searches both unpacked files and .pak archives transparently. Returns file paths and GUIDs (for prefabs) that can be used in prefab references. The first search may take a few seconds to build the file index.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "description": "Search term to match against file names (e.g., 'AK47', 'BarrelGreen', 'soldier')"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "prefab",
+            "model",
+            "texture",
+            "script",
+            "config",
+            "material",
+            "layout",
+            "any"
+          ],
+          "default": "any",
+          "description": "Filter by asset type"
+        },
+        "limit": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 20,
+          "description": "Maximum results to return"
+        },
+        "refresh": {
+          "type": "boolean",
+          "default": false,
+          "description": "Force rebuild of the file index (clears cache). Use if results seem stale."
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "wb_vision",
+    "description": "Capture a Workbench screenshot as an RGB uint8 NumPy array with shape (height, width, 3). Saves the .npy file and preserves the original capture beside it with the same name and a .bmp extension. Returns both paths.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Output file path ending in .npy on the machine running Workbench."
+        },
+        "raw": {
+          "type": "boolean",
+          "default": false,
+          "description": "Capture with System.MakeScreenshotRawData at native resolution instead of System.MakeScreenshot."
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "video_frames",
+    "description": "Analyze a video file (mp4, mkv, mov...) with FFmpeg: reports duration, resolution, codec and fps, samples evenly spaced frames from the whole clip or a start/end range, saves them as JPEG files and returns them as images with their timestamps so the model can see the video. Requires ffmpeg and ffprobe on PATH. Narrow start/end and call again to look closer at a moment.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Video file path."
+        },
+        "max_frames": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64,
+          "default": 12,
+          "description": "Number of frames to sample."
+        },
+        "start": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Range start in seconds. Default 0."
+        },
+        "end": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Range end in seconds. Default: end of video."
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 64,
+          "maximum": 3840,
+          "default": 768,
+          "description": "Max frame width in pixels; aspect ratio kept."
+        },
+        "output_dir": {
+          "type": "string",
+          "description": "Folder for the JPEG frames. Default: <video name>_frames next to the video."
+        },
+        "inline": {
+          "type": "boolean",
+          "default": true,
+          "description": "Return frames as images in the result. False returns only file paths."
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "image_big_change",
+    "description": "Find every moment a video's picture changes a lot, checking every frame with FFmpeg + OpenCV. For each change reports: kind (cut = one-frame jump, gradual = fade/pan/wipe with start and end), exact timestamp (hh:mm:ss.mmm and frame number), score vs adaptive threshold, changed area %, tone shift, mean pixel change, which screen regions changed (3x3 grid), and before/after JPEG frames (returned as images). Also writes timeline.csv with per-frame scores. Requires ffmpeg and ffprobe on PATH.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Video file path."
+        },
+        "start": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Range start in seconds. Default 0."
+        },
+        "end": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Range end in seconds. Default: end of video."
+        },
+        "sensitivity": {
+          "type": "number",
+          "minimum": 0,
+          "default": 4.0,
+          "description": "Robust sigmas above the median score a change must reach. Lower finds more changes."
+        },
+        "min_score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.2,
+          "description": "Absolute floor for the change score (0..1)."
+        },
+        "min_gap": {
+          "type": "number",
+          "minimum": 0,
+          "default": 0.25,
+          "description": "Seconds; cuts closer than this are merged into the strongest."
+        },
+        "span_seconds": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 0.5,
+          "description": "Window for detecting gradual changes."
+        },
+        "analysis_width": {
+          "type": "integer",
+          "minimum": 32,
+          "maximum": 1920,
+          "default": 160,
+          "description": "Width frames are scaled to for analysis."
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 64,
+          "maximum": 3840,
+          "default": 640,
+          "description": "Width of saved before/after frames."
+        },
+        "max_events": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
+          "default": 20,
+          "description": "Keep at most this many strongest changes."
+        },
+        "output_dir": {
+          "type": "string",
+          "description": "Folder for frames and timeline.csv. Default: <video name>_changes next to the video."
+        },
+        "inline": {
+          "type": "boolean",
+          "default": true,
+          "description": "Return before/after frames as images."
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "wb_knowledge",
+    "description": "Search the Arma Reforger modding knowledge base — distilled pattern files covering scripting, audio, weapons, vehicles, AI, UI, game modes, animation, and all other modding domains. Use this before writing EnforceScript code or setting up any Enfusion modding system. Call with query='index' to see all available topics.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "description": "Topic to look up (e.g. 'replication', 'weapon suppressor', 'scenario framework', 'audio signals'). Use 'index' to list all topics."
+        },
+        "max_files": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 4,
+          "default": 2,
+          "description": "Maximum number of pattern files to return (default 2)"
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "additionalProperties": false,
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  }
+]
